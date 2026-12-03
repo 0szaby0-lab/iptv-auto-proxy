@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-ARG CFSOLVE_COMMIT=3d2f67ed56df29be6ceba1de60b7ab9077e554c8
+ARG CFSOLVE_COMMIT=74cab943c1c37a65acf4d4853ce3bd10017cdb90
 RUN git clone https://github.com/chris124567/cfsolve.git /build/cfsolve && \
     cd /build/cfsolve && git checkout $CFSOLVE_COMMIT
 WORKDIR /build/cfsolve

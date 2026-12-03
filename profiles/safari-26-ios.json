@@ -241,11 +241,13 @@
       "request": 0.07,
       "response": 0.04
     },
-    "navigation": {
-      "request": 0,
-      "response": 0.9
-    },
-    "sizes_exposed": false
+  "navigation": {
+   "request": 0,
+   "response": 1,
+   "load_ms": 46
+  },
+   "request_lead_ms": 1,
+   "sizes_exposed": false
   },
   "second": {
     "facts": {

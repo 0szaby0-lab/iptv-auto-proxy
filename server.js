@@ -213,7 +213,7 @@ async function getTurnstileToken(targetUrl = TARGET_URL, sitekey = '0x4AAAAAAGBN
         if (action) {
           args.push('--action', action);
         }
-        execFile(cfsolveBin, args, { timeout: 45000 }, (error, stdout, stderr) => {
+        execFile(cfsolveBin, args, { timeout: 120000 }, (error, stdout, stderr) => {
           try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (e) {}
           if (error) {
             console.log(`[-] cfsolve hiba: ${error.message}`);

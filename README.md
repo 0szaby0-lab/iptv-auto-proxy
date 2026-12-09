@@ -53,7 +53,7 @@ each 20-hour cycle:
 ## Cloudflare Turnstile Solver
 
 Az iptvload.org bevezette a Cloudflare Turnstile védelmet a regisztrációhoz (`X-IVL-TS` fejléc).
-A proxy automatikusan a helyi Rust `cfsolve` megoldót (`chris124567/cfsolve`, commit `96f0a99327f2f634a9f94667521cca9265872f02`) használja a `profiles/safari-26-ios` profillal, szükség esetén pedig a Python fallback megoldót.
+A proxy automatikusan a helyi Rust `cfsolve` megoldót (`chris124567/cfsolve`, commit `dc1d6b2507629dd9857c8597b9fd0a721985f706`) használja a `profiles/safari-26-ios` profillal, szükség esetén pedig a Python fallback megoldót.
 
 ## local test
 

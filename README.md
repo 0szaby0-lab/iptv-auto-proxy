@@ -53,15 +53,7 @@ each 20-hour cycle:
 ## Cloudflare Turnstile Solver
 
 Az iptvload.org bevezette a Cloudflare Turnstile védelmet a regisztrációhoz (`X-IVL-TS` fejléc).
-A proxy automatikusan a helyi Python Playwright megoldót használja:
-- A projekt tartalmazza a `solve_turnstile.py` és `turnstile_solver.py` fájlokat.
-- A `server.js` minden regisztrációs ciklus előtt automatikusan meghívja a `solve_turnstile.py`-t a háttérben, ami elindítja a Playwright böngészőt, lekattintja a Turnstile-t, megszerzi a tokent, és átadja az `X-IVL-TS` fejlécben.
-
-**Követelmények:**
-```bash
-pip install playwright
-playwright install chromium
-```
+A proxy automatikusan a helyi Rust `cfsolve` megoldót (`chris124567/cfsolve`, commit `96f0a99327f2f634a9f94667521cca9265872f02`) használja a `profiles/safari-26-ios` profillal, szükség esetén pedig a Python fallback megoldót.
 
 ## local test
 

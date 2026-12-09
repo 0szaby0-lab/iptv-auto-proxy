@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-ARG CFSOLVE_COMMIT=74cab943c1c37a65acf4d4853ce3bd10017cdb90
+ARG CFSOLVE_COMMIT=96f0a99327f2f634a9f94667521cca9265872f02
 RUN git clone https://github.com/chris124567/cfsolve.git /build/cfsolve && \
     cd /build/cfsolve && git checkout $CFSOLVE_COMMIT
 WORKDIR /build/cfsolve
@@ -46,8 +46,9 @@ RUN chmod +x /app/cfsolve
 COPY package*.json ./
 RUN npm install --production
 
-# Projektfájlok bemásolása (benne a profiles/ mappa)
+# Projektfájlok bemásolása, majd a friss cfsolve profilok szinkronizálása
 COPY . .
+COPY --from=builder /build/cfsolve/profiles /app/profiles
 
 ENV PORT=3000
 EXPOSE 3000

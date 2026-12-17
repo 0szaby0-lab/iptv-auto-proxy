@@ -1,15 +1,17 @@
 {
   "name": "iptv-auto-proxy",
-  "version": "1.0.0",
-  "description": "IPTV auto-registration and Xtream Codes proxy service",
+  "version": "1.1.0",
+  "description": "IPTV auto-registration and Xtream Codes proxy service (CloakBrowser 0.6.5 keyless)",
   "main": "server.js",
   "scripts": {
-    "start": "node --max-old-space-size=256 server.js"
+    "start": "node --max-old-space-size=96 server.js",
+    "test:turnstile": "node solve_turnstile.js"
   },
   "dependencies": {
+    "cloakbrowser": "~0.6.5",
     "express": "^4.19.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.19.0"
   }
 }

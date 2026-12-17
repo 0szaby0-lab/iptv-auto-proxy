@@ -1,12 +1,11 @@
 {
-  "username": "iptvload4siv",
-  "password": "3d4ec70188",
+  "username": "iptvloadff1v",
+  "password": "ccc5b68f38",
   "servers": [
-    "http://cf.otu-freetrial.site",
     "http://cf.iptvload.link",
     "http://pro.loadshow.link",
     "http://tv.business-cdn-8k.com"
   ],
-  "portalUrl": "http://tv.business-cdn-8k.com/get.php?username=iptvload4siv&password=3d4ec70188&type=m3u_plus&output=ts",
-  "registeredAt": "2026-11-26T06:30:21.271667+00:00"
+  "portalUrl": "http://cf.iptvload.link/get.php?username=iptvloadff1v&password=ccc5b68f38&type=m3u_plus&output=ts",
+  "registeredAt": "2026-12-17T23:19:41.019Z"
 }

@@ -9,6 +9,7 @@ const { URL } = require('url');
 const fs = require('fs');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
+const { solveTurnstileWithCloakBrowser } = require('./solve_turnstile');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -187,19 +188,35 @@ function httpRequest(url, options = {}) {
   });
 }
 
-// ─── Cloudflare Turnstile Token Lekérés (cfsolve Rust / solve_turnstile.py / Env) ───
+// ─── Cloudflare Turnstile Token Lekérés (CloakBrowser / cfsolve Rust / solve_turnstile.py / Env) ───
 async function getTurnstileToken(targetUrl = TARGET_URL, sitekey = '0x4AAAAAAGBN3ovuTvtx0lnr', action = null) {
   if (process.env.TURNSTILE_TOKEN && sitekey === '0x4AAAAAAGBN3ovuTvtx0lnr') {
     console.log(`[Turnstile] Kézi token betöltve: ${process.env.TURNSTILE_TOKEN.substring(0, 15)}...`);
     return process.env.TURNSTILE_TOKEN;
   }
 
-  // 1. Rust cfsolve használata (gyors, böngészőmentes, ~1 másodperc)
+  // 1. CloakBrowser (~0.6.5, kulcs nélküli alacsony memóriás CDP megoldó)
+  try {
+    console.log(`[*] Turnstile token lekérése (CloakBrowser 0.6.5, sitekey: ${sitekey.substring(0, 12)}...)...`);
+    let cbToken = await solveTurnstileWithCloakBrowser(targetUrl, { sitekey, action, useBlank: true });
+    if (!cbToken && targetUrl === TARGET_URL) {
+      console.log(`[*] Turnstile újrakezdése teljes oldallal (fallback)...`);
+      cbToken = await solveTurnstileWithCloakBrowser(targetUrl, { sitekey, action, useBlank: false });
+    }
+    if (cbToken && cbToken.length > 10) {
+      console.log(`[+] CloakBrowser sikeres! Token: ${cbToken.substring(0, 25)}...`);
+      return cbToken;
+    }
+  } catch (err) {
+    console.log(`[-] CloakBrowser hiba: ${err.message}`);
+  }
+
+  // 2. Rust cfsolve tartalék (ha jelen van a bináris)
   const cfsolveBin = path.join(__dirname, 'cfsolve');
   if (fs.existsSync(cfsolveBin)) {
     const profilePath = path.join(__dirname, 'profiles', 'safari-26-ios.json');
     const tmpDir = path.join('/tmp', `cfs_${Date.now()}_${Math.random().toString(36).slice(2)}`);
-    console.log(`[*] Turnstile token lekérése (cfsolve Rust solver, sitekey: ${sitekey.substring(0, 12)}...)...`);
+    console.log(`[*] Turnstile token lekérése (cfsolve Rust fallback, sitekey: ${sitekey.substring(0, 12)}...)...`);
     try {
       const token = await new Promise((resolve) => {
         const args = [
@@ -240,7 +257,7 @@ async function getTurnstileToken(targetUrl = TARGET_URL, sitekey = '0x4AAAAAAGBN
     }
   }
 
-  // 2. Python fallback (solve_turnstile.py)
+  // 3. Python fallback (solve_turnstile.py)
   const scriptPath = path.join(__dirname, 'solve_turnstile.py');
   if (fs.existsSync(scriptPath)) {
     try {
@@ -687,7 +704,7 @@ async function doRegistration() {
       console.log(`[+] app: ${iptv_app}`);
 
       let regRes = null;
-      console.log(`[*] Gyors HTTP + TLS ujjlenyomat (curl_cffi + solve_turnstile.py) regisztráció indítása...`);
+      console.log(`[*] Gyors HTTP + TLS ujjlenyomat (curl_cffi + CloakBrowser 0.6.5) regisztráció indítása...`);
       regRes = await doHttpRegistration(mailAccount, firstName, lastName, country, device, iptv_app);
 
         if (!regRes || !regRes.success) {
@@ -799,6 +816,7 @@ async function doRegistration() {
       if (mailAccount) {
         await deleteTempMailAccount(mailAccount);
       }
+
 
       if (foundCreds) {
         runtimeLogs.length = 0;
@@ -1050,6 +1068,7 @@ function loadEpgMeta() {
 }
 
 async function refreshEpgCache(force = false) {
+  if (isRegistering) return loadEpgMeta();
   if (epgFetchPromise) return epgFetchPromise;
 
   epgFetchPromise = (async () => {
@@ -1451,7 +1470,6 @@ function scheduleNextCycle(delayMs) {
 
 app.listen(PORT, async () => {
   console.log(`[*] server running on port ${PORT}`);
-  refreshEpgCache();
   setInterval(() => { refreshEpgCache(true); }, 3 * 3600000);
 
   const regMs = activeCreds.registeredAt ? new Date(activeCreds.registeredAt).getTime() : 0;
@@ -1459,6 +1477,7 @@ app.listen(PORT, async () => {
   const msUntilNext = cycleTargetMs - Date.now();
 
   if (activeCreds.username && activeCreds.password && msUntilNext > 60000) {
+    refreshEpgCache();
     scheduleNextCycle(msUntilNext);
   } else {
     console.log(`[*] Nincs érvényes vagy 22 órán belüli fiók betöltve, generálás 5 mp múlva...`);
